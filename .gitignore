@@ -1,0 +1,13 @@
+# 构建产物
+dist/
+*.zip
+
+# 自编/实验镜像
+*.sqsh
+newroot*/
+*.bak
+
+# 系统垃圾
+Thumbs.db
+desktop.ini
+.DS_Store

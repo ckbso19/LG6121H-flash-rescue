@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<flash-mode>
+    <version>1.0</version>
+    <project>evb6890v1_600lxx_cpe_emmc</project>
+    <dagent>DA_BR.bin</dagent>
+    <scatter>../MT6890_LG6121H_scatter_min.xml</scatter>
+    <contact>LG6121H local rescue</contact>
+    <build_time>2026-12-05</build_time>
+    <build_version>LG6121H_MIN_v1.0</build_version>
+</flash-mode>
