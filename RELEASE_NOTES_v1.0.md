@@ -8,9 +8,17 @@
 |---|---|---|---|
 | `LG6121H-rescue-full-v1.0.zip` | 168.6 MB | 421.5 MB | 32 个分区，A/B 两槽全覆盖 |
 | `LG6121H-rescue-min-v1.0.zip` | 61.9 MB | 96.5 MB | `boot_a` + `rootfs_sig_a` + `rootfs_a` |
+| `LG6121H-stock-partitions-v1.0.zip` | 171.9 MB | 591.0 MB | 全 49 个分区原始镜像 + `SHA256SUMS.txt` |
 
-- full sha256 `c103413471f7c8b45c49aeabad806043d2de4e49c919ffe5fb7c206b2ffc70de`
-- min  sha256 `f2c046a97b58b6c243a053b14d1787145ef7bc83d7b67470e7059539c22402df`
+- full  sha256 `c103413471f7c8b45c49aeabad806043d2de4e49c919ffe5fb7c206b2ffc70de`
+- min   sha256 `f2c046a97b58b6c243a053b14d1787145ef7bc83d7b67470e7059539c22402df`
+- stock sha256 `c6585b151aa98214b064d1ff522316d86ce56e1806fd43fdfc62ef6cd9e71a7c`
+
+前两个是成品包（含 scatter + DA + SP Flash Tool 配置），第三个是原料：
+49 个分区镜像原样打一份，不带任何工具。full 里的 32 个 `.img` 就是从中挑出来的，
+字节完全相同。`stock` 包里额外含 `boot0.img` / `boot1.img`（各 4 MB，
+preloader 在 `boot0` 的 `0xF50` 起），以及 `expdb` `nvram` `nvdata` `seccfg`
+这类**带本机身份数据**的分区——只当留档，别整包往第二台机器上套。
 
 ### 验证状态
 

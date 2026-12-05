@@ -18,14 +18,19 @@
 | 5G 模组 | Quectel RG600L-EU，走 MTK 私有 CCCI/CLDMA（`/dev/ccci_*`） |
 | 安全启动 | `sbc_en = 0`（LK 不强制验签，rootfs 可整包替换） |
 
-## 两个包
+## 三个包
 
 都放在 **Releases** 里（仓库本身只存小文件）。
 
-| 包 | 解压后 | 内容 | 用在哪 |
-|---|---|---|---|
-| `LG6121H-rescue-full-v1.0.zip` | 421.5 MB | 32 个分区，A/B 两槽全覆盖 | 通用救砖 |
-| `LG6121H-rescue-min-v1.0.zip` | 96.5 MB | `boot_a` + `rootfs_sig_a` + `rootfs_a` | 只坏了根文件系统 |
+| 包 | 大小 | 解压后 | 内容 | 用在哪 |
+|---|---|---|---|---|
+| `LG6121H-rescue-full-v1.0.zip` | 168.6 MB | 421.5 MB | 32 个分区，A/B 两槽全覆盖 | 通用救砖 |
+| `LG6121H-rescue-min-v1.0.zip` | 61.9 MB | 96.5 MB | `boot_a` + `rootfs_sig_a` + `rootfs_a` | 只坏了根文件系统 |
+| `LG6121H-stock-partitions-v1.0.zip` | 171.9 MB | 591.0 MB | **全 49 个分区原始镜像**，无工具 | 留档 / 自己组包 |
+
+前两个是「拿来就能刷」的成品；第三个是**原料**——没有 SP Flash Tool，没有
+scatter，没有 DA，只有 49 个 `.img` 和一份 `SHA256SUMS.txt`。想自己决定刷哪几个
+分区、或想留一份完整固件，用这个。
 
 **full 包的 32 项**取自官方 Zyxel NR5103-nonE 出厂 scatter（同平台 MT6890 / RG500L /
 eMMC / MSDC_0）里标为可下载的完整集合，去掉 preloader —— 这是唯一有厂商背书的组合。
@@ -33,6 +38,35 @@ eMMC / MSDC_0）里标为可下载的完整集合，去掉 preloader —— 这�
 
 **min 包**只有 3 项。`rootfs_a` 是 64 MB 原厂 squashfs，哈希 `ce32c7d1…`，
 它就是当年那次砖机（自编译镜像漏了 15 个顶层目录导致 init 被杀）的正确对应物。
+
+### 原始镜像包（第三个）
+
+`LG6121H-stock-partitions-v1.0.zip` 解压后 591 MB / 51 个文件：
+
+```
+47 个 GPT 分区镜像   misc seccfg expdb nvram nvdata nvcfg proinfo boot_para
+                     para protect1 protect2 mcf1_a/b mcf2_a/b md1img_a/b
+                     md1dsp_a/b spmfw_a/b pi_img_a/b dpm_a/b medmcu_a/b
+                     sspm_a/b mcupm_a/b lk_a/b tee_a/b boot_a/b
+                     rootfs_sig_a/b rootfs_a/b loader_ext_a/b raw1 raw2
+                     qraw fh_plugs fh_data fh_conf user_data flashinfo
+ 2 个 eMMC 硬件分区   boot0.img / boot1.img（各 4 MB，preloader 就在 boot0 的 0xF50 起）
+ SHA256SUMS.txt       51 条，与文件名逐条对应
+```
+
+**它跟前两个包的关系**：full 包里那 32 个 `.img` 就是从这 49 个里挑出来的，
+字节完全相同。所以如果你只想要「能刷」，下 full；想要「完整留档」，下这个。
+
+**用之前要知道两件事**：
+
+1. `expdb.img`、`boot0.img` 里有这台机器自己的东西——`expdb` 是 LK 启动日志区，
+   里面写着 `ME_ID`、eMMC CID、`[SD0] Size` 等；`boot0` 里的 preloader 是这台
+   的构建。**换到第二台机器上不要整包套用**，尤其 `nvram` `nvdata` `nvcfg`
+   `protect1` `protect2` `seccfg` `proinfo` 这几个是身份与校准数据。
+2. `boot0.img` / `boot1.img` 是 eMMC 的硬件分区，**SP Flash Tool 里对应
+   `EMMC_BOOT1` / `EMMC_BOOT2` region，不是普通分区**。写它需要 scatter 里
+   `SYS0 preloader` / `SYS1 preloader_backup` 那两条，而且写坏了就没有 BROM 了。
+   除非确定自己在干什么，否则只读不写。
 
 ### 包里故意没有的东西
 
@@ -101,6 +135,7 @@ docs/
   recovery-notes.md      完整复盘：从变砖到恢复，含时间线与 15 条教训
   da-verification.md     DA 四道门（结构/存储/空间/真机）的判据与实测数据
   partition-table.md     51 个分区 + boot0/boot1 的地址与尺寸
+  stock-dump.md          原始镜像包 49 个文件的清单与 sha256
 scatter/
   MT6890_LG6121H_scatter_full.xml   55 条目，32 项可下载
   MT6890_LG6121H_scatter_min.xml    55 条目，3 项可下载
