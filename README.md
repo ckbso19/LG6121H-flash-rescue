@@ -24,13 +24,23 @@
 
 | 包 | 大小 | 解压后 | 内容 | 用在哪 |
 |---|---|---|---|---|
-| `LG6121H-rescue-full-v1.0.zip` | 168.6 MB | 421.5 MB | 32 个分区，A/B 两槽全覆盖 | 通用救砖 |
-| `LG6121H-rescue-min-v1.0.zip` | 61.9 MB | 96.5 MB | `boot_a` + `rootfs_sig_a` + `rootfs_a` | 只坏了根文件系统 |
+| `LG6121H-rescue-full-v1.0.zip` | 214.2 MB | 421.5 MB | 32 个分区 + 刷机工具 + 驱动 | 通用救砖 |
+| `LG6121H-rescue-min-v1.0.zip` | 107.6 MB | 96.5 MB | `boot_a` + `rootfs_sig_a` + `rootfs_a` + 工具 + 驱动 | 只坏了根文件系统 |
 | `LG6121H-stock-partitions-v1.0.zip` | 171.9 MB | 591.0 MB | **全 49 个分区原始镜像**，无工具 | 留档 / 自己组包 |
 
-前两个是「拿来就能刷」的成品；第三个是**原料**——没有 SP Flash Tool，没有
-scatter，没有 DA，只有 49 个 `.img` 和一份 `SHA256SUMS.txt`。想自己决定刷哪几个
-分区、或想留一份完整固件，用这个。
+前两个是**下完就能刷**的成品——解压后直接用，不用另外找工具、也不用另外装驱动：
+
+```
+LG6121H-rescue-full/
+├─ MT6890_LG6121H_scatter_full.xml   刷机时选这个
+├─ *.img                             32 个分区镜像
+├─ download_agent/                   flash.xml + flash.xsd + DA_BR.bin
+├─ SPFlashTool/                      SP Flash Tool V6（v6.2124.00）+ Driver.exe
+└─ drivers/MTK_USB_VCOM_Driver/      MTK USB VCOM 驱动（含 x64/x86 dpinst）
+```
+
+第三个是**原料**——没有工具、没有 scatter、没有 DA，只有 49 个 `.img` 和一份
+`SHA256SUMS.txt`。想自己决定刷哪几个分区、或想留一份完整固件，用这个。
 
 **full 包的 32 项**取自官方 Zyxel NR5103-nonE 出厂 scatter（同平台 MT6890 / RG500L /
 eMMC / MSDC_0）里标为可下载的完整集合，去掉 preloader —— 这是唯一有厂商背书的组合。
@@ -79,12 +89,18 @@ eMMC / MSDC_0）里标为可下载的完整集合，去掉 preloader —— 这�
 
 ## 怎么刷
 
-需要 **SP Flash Tool V6**（本仓库不附，实测用 `v6.2124.00`，Build 2021/06/15）。
+工具和驱动都在包里，解压即可用。
 
-1. SPFT 里 `Download-XML` 指向包里的 `download_agent/flash.xml`，**先点「下载」**，让它进入等待
-2. 插上 USB 数据线（设备此时还不接电源）
-3. 按住电源键不放，同时插上 DC 电源
-4. 等电脑出现 `MediaTek PreLoader USB VCOM (COM3)`，松手
+0. **先装驱动**（只需一次）：双击 `SPFlashTool/Driver.exe`，
+   或 `drivers/MTK_USB_VCOM_Driver/Win/x64/dpinst.exe`。
+   装好后设备管理器里会多出「端口(COM 和 LPT)」一栏。
+1. 打开 `SPFlashTool/SPFlashToolV6.exe`，`Download-XML` 选**包根**的
+   `MT6890_LG6121H_scatter_full.xml`（工具会自动去读同目录的
+   `download_agent/flash.xml`）
+2. **先点「下载」**，让它进入等待扫描状态
+3. 插上 USB 数据线（设备此时还不接电源）
+4. 按住电源键不放，同时插上 DC 电源
+5. 等电脑出现 `MediaTek PreLoader USB VCOM (COM3)`，松手
 
 顺序别搞反：**软件必须先进入下载等待，再上电**。反过来永远抓不到那个窗口。
 
@@ -144,9 +160,11 @@ download_agent/
   flash_full.xml / flash_min.xml    分别指向上面两个 scatter
   flash.xsd
 tools/
-  build_github.py     由已验证的完整包生成 full/min 两个分发包 + zip
-  build_versions.py   早期四版本构建脚本（min/std/full/archive）
+  build_release.py    从分区镜像 + scatter 模板打出 full/min 两个 zip（含工具与驱动）
 ```
+
+一键上传脚本**不在仓库里**——它只对本机有意义（要带 90 MB 的便携 git/gh），
+留在本地单独放。上面的包可以手动拖到 Releases 页面上传。
 
 `scatter/` 里的 XML 与 release 包里的一致，改包时替换 `<is_download>` 即可。
 

@@ -7,11 +7,11 @@ dist/
 newroot*/
 *.bak
 
-# 上传工具链（体积大，只在本机用，不进版本库）
-tools/gh/
-tools/git/
-
 # 系统垃圾
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Python
+__pycache__/
+*.pyc

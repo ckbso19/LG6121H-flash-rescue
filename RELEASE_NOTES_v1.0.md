@@ -6,12 +6,12 @@
 
 | 文件 | 大小 | 解压后 | 内容 |
 |---|---|---|---|
-| `LG6121H-rescue-full-v1.0.zip` | 168.6 MB | 421.5 MB | 32 个分区，A/B 两槽全覆盖 |
-| `LG6121H-rescue-min-v1.0.zip` | 61.9 MB | 96.5 MB | `boot_a` + `rootfs_sig_a` + `rootfs_a` |
+| `LG6121H-rescue-full-v1.0.zip` | 214.2 MB | 421.5 MB | 32 个分区 + SP Flash Tool + MTK 驱动 |
+| `LG6121H-rescue-min-v1.0.zip` | 107.6 MB | 96.5 MB | `boot_a` + `rootfs_sig_a` + `rootfs_a` + 工具 + 驱动 |
 | `LG6121H-stock-partitions-v1.0.zip` | 171.9 MB | 591.0 MB | 全 49 个分区原始镜像 + `SHA256SUMS.txt` |
 
-- full  sha256 `c103413471f7c8b45c49aeabad806043d2de4e49c919ffe5fb7c206b2ffc70de`
-- min   sha256 `f2c046a97b58b6c243a053b14d1787145ef7bc83d7b67470e7059539c22402df`
+- full  sha256 `8a103ea85ea207cb0e1ec708a83252e90f2db4fffd58e335e8a564b873d37b41`
+- min   sha256 `c768b9437bbe7bb73611555722c529d8c103630d150cdf4e2f73ec744caf19c4`
 - stock sha256 `c6585b151aa98214b064d1ff522316d86ce56e1806fd43fdfc62ef6cd9e71a7c`
 
 前两个是成品包（含 scatter + DA + SP Flash Tool 配置），第三个是原料：
@@ -36,10 +36,20 @@ preloader 在 `boot0` 的 `0xF50` 起），以及 `expdb` `nvram` `nvdata` `secc
 
 ### 刷机要点
 
-1. SPFT 里选好 `download_agent/flash.xml`，**先点「下载」**进入等待
-2. 插 USB 线（设备不接电源）
-3. 按住电源键，插 DC
-4. 出现 `MediaTek PreLoader USB VCOM (COM3)` 后松手
+工具与驱动已随包附带，**解压就能刷**：
+
+| 随包内容 | 版本 / 说明 |
+|---|---|
+| `SPFlashTool/` | SP Flash Tool V6 `v6.2124.00`（Build 2021/06/15），含 `Driver.exe` |
+| `drivers/MTK_USB_VCOM_Driver/` | MTK USB VCOM 驱动，含 `Win/x64/dpinst.exe` |
+
+1. 先装驱动：双击 `SPFlashTool/Driver.exe` 或 `drivers/MTK_USB_VCOM_Driver/Win/x64/dpinst.exe`
+2. 打开 `SPFlashTool/SPFlashToolV6.exe`，`Download-XML` 选**包根**的 scatter
+   （工具自动读同目录的 `download_agent/flash.xml`）
+3. **先点「下载」**进入等待
+4. 插 USB 线（设备不接电源）
+5. 按住电源键，插 DC
+6. 出现 `MediaTek PreLoader USB VCOM (COM3)` 后松手
 
 判成功看 `host.log` 的 `[n/n]` 和 `<result>OK</result>`，不是看界面的绿勾。
 
